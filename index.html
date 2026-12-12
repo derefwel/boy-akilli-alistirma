@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOY Akıllı Alıştırma</title>
+  <meta name="description" content="Bilgisayar Eğitiminde Öğretim Yöntemleri dersi için yapay zekâ destekli, öğretmen onaylı ve uyarlanabilir oyunlaştırılmış alıştırma sistemi.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.13/dist/lenis.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+  <a class="sr-only" href="#icerik">İçeriğe geç</a>
+
+  <header class="site-head">
+    <a class="brand" href="#" aria-label="BOY Akıllı Alıştırma ana sayfa">
+      <img src="assets/logo.svg" width="36" height="36" alt="">
+      <span>BOY <b>Akıllı Alıştırma</b></span>
+    </a>
+    <nav class="site-nav" aria-label="Sayfa bölümleri">
+      <a href="#nasil">Nasıl çalışır</a>
+      <a href="#kurallar">Kurallar</a>
+      <a href="#hexad">Oyunlaştırma</a>
+      <a href="#dene">Dene</a>
+      <a href="#ekip">Ekip</a>
+    </nav>
+    <a class="btn btn-sm btn-primary" href="app.html">Uygulamayı aç</a>
+  </header>
+
+  <main id="icerik">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="hero-course">Bilgisayar Eğitiminde Öğretim Yöntemleri</p>
+        <h1 class="hero-title">
+          <span class="ht-line">Ezberle değil,</span>
+          <span class="ht-line">rotayla öğren.</span>
+        </h1>
+        <p class="hero-lead">Her konu bir ada, her kazanım bir durak. Yanlış yaptığında aynı soruyu değil, aynı kazanımdan yeni bir senaryoyu çözersin. Ustalık, iki farklı soruyu art arda doğru yanıtlayınca gelir.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="app.html">Alıştırmaya başla</a>
+          <a class="btn btn-ghost" href="#dene">Önce bir soru dene</a>
+        </div>
+      </div>
+
+      <figure class="hero-map" aria-label="Üç konu adasından oluşan alıştırma haritası">
+        <svg viewBox="0 0 600 520" class="map-svg">
+          <defs>
+            <pattern id="waves" width="40" height="18" patternUnits="userSpaceOnUse">
+              <path d="M0 9c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4" fill="none" stroke="#BFE3E0" stroke-width="1.6"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="520" rx="36" fill="#DDF0EE"/>
+          <rect width="600" height="520" rx="36" fill="url(#waves)" opacity=".8"/>
+
+          <!-- rota -->
+          <path id="hero-route" d="M140 150 C 230 120, 330 150, 420 140 S 520 260, 430 330 S 250 330, 190 390" fill="none" stroke="#10314F" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+
+          <!-- Ada 1: Algoritmik düşünme -->
+          <g class="bob">
+            <ellipse cx="140" cy="165" rx="96" ry="44" fill="#BFE3E0"/>
+            <path d="M52 160c8-30 46-48 90-48s82 16 88 46c-12 20-50 32-90 32s-78-10-88-30z" fill="#F5DFAE"/>
+            <path d="M70 150c10-20 40-30 72-30s58 10 66 26c-12 10-40 16-68 16s-58-4-70-12z" fill="#3BB273"/>
+            <g fill="#10314F"><rect x="100" y="118" width="22" height="22" rx="4"/><rect x="126" y="108" width="22" height="32" rx="4" fill="#129C95"/><rect x="152" y="122" width="22" height="18" rx="4" fill="#FFC23D"/></g>
+            <text x="140" y="228" text-anchor="middle" class="map-label">Algoritmik Düşünme</text>
+          </g>
+
+          <!-- Ada 2: Bilişim etiği -->
+          <g class="bob d1">
+            <ellipse cx="440" cy="150" rx="92" ry="42" fill="#BFE3E0"/>
+            <path d="M356 146c8-28 44-46 86-46s78 16 84 44c-12 20-48 30-86 30s-74-10-84-28z" fill="#F5DFAE"/>
+            <path d="M376 136c10-18 38-28 66-28s54 10 62 24c-12 10-38 14-64 14s-54-4-64-10z" fill="#3BB273"/>
+            <path d="M442 70l26 10v20c0 16-12 26-26 32-14-6-26-16-26-32V80z" fill="#129C95" stroke="#10314F" stroke-width="3"/>
+            <path d="M432 100l8 8 14-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="440" y="212" text-anchor="middle" class="map-label">Bilişim Etiği</text>
+          </g>
+
+          <!-- Ada 3: Öğretim tasarımı -->
+          <g class="bob d2">
+            <ellipse cx="300" cy="370" rx="120" ry="52" fill="#BFE3E0"/>
+            <path d="M190 364c10-36 56-58 110-58s100 20 108 56c-14 26-62 40-110 40s-96-12-108-38z" fill="#F5DFAE"/>
+            <path d="M214 350c12-24 50-36 88-36s72 12 82 32c-14 12-50 20-84 20s-72-6-86-16z" fill="#3BB273"/>
+            <rect x="292" y="262" width="8" height="78" fill="#10314F"/>
+            <path d="M300 262h46l-12 14 12 14h-46z" fill="#EF5B5B"/>
+            <g fill="#FFC23D"><path d="M246 330l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z"/><path d="M352 334l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"/></g>
+            <text x="300" y="448" text-anchor="middle" class="map-label">Öğretim Tasarımı</text>
+          </g>
+
+          <!-- tekne -->
+          <g id="hero-boat">
+            <path d="M-16 0h32l-6 9h-20z" fill="#10314F"/>
+            <path d="M0 -26v24h14z" fill="#FFC23D" stroke="#10314F" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- NASIL ÇALIŞIR (gerçek bir sıra: numaralı) -->
+    <section id="nasil" class="how">
+      <div class="how-sticky">
+        <h2>Bir soru adaya nasıl ulaşır?</h2>
+        <p class="how-sub">Yapay zekâ taslak hazırlar, son sözü öğretmen söyler. Öğrenci yalnızca onaylanmış sorularla karşılaşır.</p>
+        <div class="how-visual" aria-hidden="true">
+          <div class="hv-card" data-step="0"><span class="hv-tag">Kaynak metin</span><p>“Karmaşık problemleri önce alt problemlere ayırmak…”</p></div>
+          <div class="hv-card" data-step="1"><span class="hv-tag hv-wait">Onay bekliyor</span><p>Öğretmen seçenekleri düzenliyor, ipucunu yazıyor.</p></div>
+          <div class="hv-card" data-step="2"><span class="hv-tag hv-ok">Onaylı havuzda</span><p>Soru, Algoritmik Düşünme adasındaki durağa yerleşti.</p></div>
+          <div class="hv-card" data-step="3"><span class="hv-tag hv-route">Sıradaki rota</span><p>Yanlış yanıt: aynı kazanımdan farklı bir senaryo geliyor.</p></div>
+        </div>
+      </div>
+      <ol class="how-steps">
+        <li class="how-step" data-step="0">
+          <span class="hs-num">1</span>
+          <h3>Öğretmen kaynak metni verir</h3>
+          <p>Ders notunu yapıştırır ya da .txt/.md dosyası yükler, konu ve kazanımı seçer. Yapay zekâ bu metne dayanan bir senaryo ya da sınıflandırma sorusu taslağı üretir.</p>
+        </li>
+        <li class="how-step" data-step="1">
+          <span class="hs-num">2</span>
+          <h3>Öğretmen denetler ve onaylar</h3>
+          <p>Soru kökünü, seçenekleri, ipucunu ve geri bildirimi düzenler. Onaylanmayan hiçbir soru öğrenci ekranına düşmez.</p>
+        </li>
+        <li class="how-step" data-step="2">
+          <span class="hs-num">3</span>
+          <h3>Öğrenci adalarda ilerler</h3>
+          <p>Avatarını seçer, bir ada ya da akıllı öneri ile başlar. Her doğru yanıt durağa bir yıldız ekler, ipucu istemek her zaman serbesttir.</p>
+        </li>
+        <li class="how-step" data-step="3">
+          <span class="hs-num">4</span>
+          <h3>Sistem sıradaki rotayı seçer</h3>
+          <p>Hata yapılan kazanım önceliklidir ve oradan farklı bir soru gelir. Ardından ustalaşılmamış kazanımlar, en sonda karma tekrar.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- KURALLAR -->
+    <section id="kurallar" class="rules">
+      <h2>Üç kural, tek amaç: gerçek öğrenme</h2>
+      <div class="rule-list">
+        <article class="rule">
+          <div class="rule-mark" aria-hidden="true"><span class="st on"></span><span class="st on"></span></div>
+          <h3>Tek doğru yetmez</h3>
+          <p>Dört seçenekli soruda şansla bulma ihtimali %25. Bu yüzden bir durakta ustalaşmak için aynı kazanımdan <strong>iki farklı soruyu art arda</strong> doğru yanıtlaman gerekir.</p>
+        </article>
+        <article class="rule">
+          <div class="rule-mark" aria-hidden="true"><span class="rm-arrow"></span></div>
+          <h3>Hatadan sonra yeni senaryo</h3>
+          <p>Yanlışta sadece “yanlış” yazmaz; hatanın nedenini açıklar. Sonra aynı soruyu değil, aynı kazanımdan <strong>başka bir durumu</strong> getirir. Onu çözersen +15 XP toparlanma bonusu kazanırsın.</p>
+        </article>
+        <article class="rule">
+          <div class="rule-mark" aria-hidden="true"><span class="rm-seal"></span></div>
+          <h3>Öğretmen onayı şart</h3>
+          <p>Yapay zekâ yalnızca taslak üretir. Her soru öğretmenin gözünden geçer, düzenlenir ve onaylanınca havuza girer.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- HEXAD -->
+    <section id="hexad" class="hexad">
+      <div class="hexad-head">
+        <h2>Herkese bir neden, kimseye etiket yok</h2>
+        <p>Marczewski’nin Hexad modeli altı oyuncu eğilimi tanımlar. Öğrencileri bir tipe sokmuyoruz; her eğilime hitap eden öğeleri bir arada sunuyoruz. Genel liderlik tablosu bilinçli olarak yok.</p>
+      </div>
+      <div class="hex-grid">
+        <div class="hex"><h3>Başaran</h3><p>Durak yıldızları, ustalık bayrakları ve hatadan sonra gelen toparlanma bonusu.</p></div>
+        <div class="hex"><h3>Özgür Ruh</h3><p>İstediği adayı seçip kendi rotasını çizer; kavramsal ipuçlarını ceza olmadan açar.</p></div>
+        <div class="hex"><h3>Oyuncu</h3><p>XP, rozetler ve kendine karşı oynanan günlük 5 soruluk hedef.</p></div>
+        <div class="hex"><h3>Sosyalleşen</h3><p>Sıralama yerine sınıf raporu: öğretmen en çok zorlanılan kazanımı birlikte tartışmaya açar.</p></div>
+        <div class="hex"><h3>Hayırsever</h3><p>Açıklayıcı geri bildirimler hatayı paylaşılabilir bir öğrenme anına çevirir.</p></div>
+        <div class="hex"><h3>Bozucu</h3><p>Sabit bir yol dayatılmaz; öğrenci ada seçimiyle sistemi kendi ihtiyacına göre yönlendirir.</p></div>
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section id="dene" class="demo">
+      <div class="demo-intro">
+        <h2>Şimdi bir soru çöz</h2>
+        <p>Bu soru, onaylı havuzdaki gerçek sorulardan biri. Seçeneğini işaretle, istersen önce ipucuna bak.</p>
+      </div>
+      <div class="demo-card" id="demo-card">
+        <div class="demo-meta"><span class="chip">BOY.1.2</span><span class="demo-island">Algoritmik Düşünme adası</span></div>
+        <p class="demo-stem" id="demo-stem"></p>
+        <div class="demo-options" id="demo-options" role="radiogroup" aria-label="Seçenekler"></div>
+        <div class="demo-hint" id="demo-hint" hidden></div>
+        <div class="demo-feedback" id="demo-feedback" hidden aria-live="polite"></div>
+        <div class="demo-actions">
+          <button class="btn btn-ghost" id="demo-hint-btn" type="button">İpucunu göster</button>
+          <button class="btn btn-primary" id="demo-check" type="button" disabled>Yanıtı kontrol et</button>
+          <a class="btn btn-lagoon" id="demo-go" href="app.html" hidden>Adalara geç</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKİP -->
+    <section id="ekip" class="team">
+      <h2>Projeyi hazırlayan ekip</h2>
+      <p class="team-sub">Bilgisayar Eğitiminde Öğretim Yöntemleri dersi grup projesi.</p>
+      <ul class="team-list" id="team-list"></ul>
+    </section>
+
+    <section class="final">
+      <h2>Rotan hazır.</h2>
+      <p id="final-note">Hazır test hesaplarıyla öğrenci ya da öğretmen olarak hemen giriş yapabilirsin.</p>
+      <a class="btn btn-primary" href="app.html">Uygulamayı aç</a>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>BOY Akıllı Alıştırma, Bilgisayar Eğitiminde Öğretim Yöntemleri dersi grup projesidir.</p>
+    <p id="foot-note">Gerçek öğrenci kimliği kullanılmaz; tüm veriler yalnızca bu tarayıcıda saklanır.</p>
+  </footer>
+
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    (function () {
+      var c = window.BOY_CONFIG || {};
+      if (!c.supabaseUrl || !c.supabaseAnonKey) return;
+      document.getElementById("final-note").textContent = "Takma adla bir öğrenci hesabı aç ve ilk adadan başla.";
+      document.getElementById("foot-note").textContent = "Gerçek ad ya da e-posta istenmez; öğrenciler takma adla kayıt olur.";
+    })();
+  </script>
+  <script src="js/data.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

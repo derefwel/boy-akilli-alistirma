@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOY Akıllı Alıştırma uygulaması</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- GİRİŞ -->
+  <div id="auth" class="auth" hidden>
+    <div class="auth-side">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt=""><span>BOY <b>Akıllı Alıştırma</b></span></a>
+      <h1 id="auth-title">Hazır bir hesapla dalmak ister misin?</h1>
+      <p class="auth-note" id="auth-note">Bunlar takma adlı test hesaplarıdır. İlerlemen bu tarayıcıda saklanır; çıkıp geri döndüğünde kaldığın yerden devam edersin.</p>
+      <div class="quick" id="quick-list"></div>
+    </div>
+    <div class="auth-main">
+      <div class="auth-card">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab" id="tab-login" aria-selected="true" aria-controls="form-login">Giriş yap</button>
+          <button role="tab" class="tab" id="tab-register" aria-selected="false" aria-controls="form-register">Yeni öğrenci hesabı</button>
+        </div>
+        <form id="form-login" class="auth-form" autocomplete="on">
+          <label>Kullanıcı adı<input name="username" required autocomplete="username" placeholder="ör. ogrenci1"></label>
+          <label>Şifre<input name="password" type="password" required autocomplete="current-password"></label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Giriş yap</button>
+        </form>
+        <form id="form-register" class="auth-form" hidden autocomplete="off">
+          <label>Takma ad<input name="fullName" required maxlength="40" placeholder="Gerçek adını kullanma, ör. Mavi Martı"></label>
+          <label>Kullanıcı adı<input name="username" required placeholder="küçük harf, rakam, _"></label>
+          <label>Şifre<input name="password" type="password" required minlength="4" autocomplete="new-password"></label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Hesabı oluştur ve başla</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- UYGULAMA -->
+  <div id="shell" hidden>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Tanıtım sayfasına dön"><img src="assets/logo.svg" width="34" height="34" alt=""><span>BOY <b>Akıllı Alıştırma</b></span></a>
+      <div class="topbar-right">
+        <button class="icon-btn" id="sound-btn" type="button" aria-label="Sesi kapat"></button>
+        <button class="me" id="me-btn" type="button"></button>
+        <button class="icon-btn" id="logout-btn" type="button" aria-label="Çıkış yap"></button>
+      </div>
+    </header>
+
+    <!-- ÖĞRENCİ -->
+    <main id="student" class="student" hidden>
+      <section class="hud" aria-label="İlerleme özeti">
+        <div class="hud-item"><span class="hud-val" id="hud-xp">0</span><span class="hud-lbl">XP</span></div>
+        <div class="hud-item hud-fire"><span class="hud-val" id="hud-streak">0</span><span class="hud-lbl">doğru serisi</span></div>
+        <div class="hud-item hud-goal">
+          <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--sky-2)" stroke-width="6"/><circle id="goal-ring" cx="22" cy="22" r="18" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg>
+          <div><span class="hud-val" id="hud-goal">0/5</span><span class="hud-lbl" id="hud-days">günlük hedef</span></div>
+        </div>
+        <div class="hud-item"><span class="hud-val" id="hud-mastery">0/6</span><span class="hud-lbl">kazanımda ustalık</span></div>
+      </section>
+
+      <div class="student-grid">
+        <section class="map-panel" aria-label="Ada haritası">
+          <div class="map-head">
+            <h2>Takımada</h2>
+            <button class="btn btn-sm" id="smart-btn" type="button" aria-pressed="true">Akıllı öneri</button>
+          </div>
+          <p class="map-help" id="map-help">Bir adaya dokunarak yalnızca o konudan soru al ya da akıllı öneriye bırak.</p>
+          <div id="map"></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="lg lg-0"></i>Başlanmadı</span><span><i class="lg lg-1"></i>1 yıldız</span><span><i class="lg lg-m"></i>Ustalaşıldı</span><span><i class="lg lg-r"></i>Pekiştirme</span>
+          </div>
+        </section>
+
+        <section class="q-panel" aria-label="Soru">
+          <div class="q-reason" id="q-reason"></div>
+          <article class="q-card" id="q-card">
+            <div class="q-meta" id="q-meta"></div>
+            <p class="q-stem" id="q-stem"></p>
+            <div class="q-options" id="q-options" role="radiogroup" aria-label="Seçenekler"></div>
+            <div class="q-hint" id="q-hint" hidden></div>
+            <div class="q-feedback" id="q-feedback" hidden aria-live="polite"></div>
+            <div class="q-actions">
+              <button class="btn btn-ghost" id="hint-btn" type="button">Kavramsal ipucu</button>
+              <button class="btn btn-primary" id="check-btn" type="button" disabled>Yanıtı kontrol et</button>
+              <button class="btn btn-lagoon" id="next-btn" type="button" hidden>Sıradaki soru</button>
+            </div>
+          </article>
+
+          <section class="badges" aria-label="Rozetler">
+            <h3>Rozetler</h3>
+            <ul id="badge-list"></ul>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <!-- ÖĞRETMEN -->
+    <main id="teacher" class="teacher" hidden>
+      <div class="t-head">
+        <h1>Öğretmen paneli</h1>
+        <div class="t-tools">
+          <button class="btn btn-sm" id="api-btn" type="button">YZ ayarları</button>
+          <button class="btn btn-sm btn-ghost" id="reset-btn" type="button">Verileri sıfırla</button>
+        </div>
+      </div>
+      <div class="tabs t-tabs" role="tablist">
+        <button role="tab" class="tab" data-tab="gen" aria-selected="true">Soru üret ve onayla <span class="count" id="pending-count"></span></button>
+        <button role="tab" class="tab" data-tab="topics" aria-selected="false">Konular ve kazanımlar</button>
+        <button role="tab" class="tab" data-tab="report" aria-selected="false">Sınıf raporu</button>
+      </div>
+
+      <section class="t-pane" data-pane="gen">
+        <div class="gen-grid">
+          <form class="panel" id="gen-form">
+            <h2>Yapay zekâ ile soru taslağı</h2>
+            <p class="muted" id="engine-label">Motor: yerel kural tabanlı (çevrimdışı)</p>
+            <label>Konu<select id="gen-topic"></select></label>
+            <label>Kazanım<select id="gen-obj"></select></label>
+            <label>Soru türü
+              <select id="gen-style"><option value="scenario">Sınıf içi senaryo yorumlama</option><option value="classify">Örnek / kavram sınıflandırma</option></select>
+            </label>
+            <label>Ders kaynak metni
+              <textarea id="gen-source" rows="6" placeholder="Ders notundan bir paragraf yapıştırın"></textarea>
+            </label>
+            <div class="row">
+              <label class="btn btn-sm file-btn">Dosya yükle (.txt, .md, .csv)<input type="file" id="gen-file" accept=".txt,.md,.csv,text/plain" hidden></label>
+              <button class="btn btn-sm btn-ghost" type="button" id="gen-sample">Örnek metin ekle</button>
+            </div>
+            <button class="btn btn-primary" type="submit" id="gen-run">Taslak soru üret</button>
+          </form>
+
+          <div class="panel">
+            <div class="queue-head">
+              <h2>Denetim kuyruğu</h2>
+              <div class="seg" role="group" aria-label="Kuyruk filtresi">
+                <button type="button" data-qf="pending" aria-pressed="true">Onay bekleyen</button>
+                <button type="button" data-qf="approved" aria-pressed="false">Onaylı havuz</button>
+              </div>
+            </div>
+            <p class="muted">Onaylanmamış hiçbir soru öğrenci ekranında görünmez.</p>
+            <div id="queue" class="queue"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="t-pane" data-pane="topics" hidden>
+        <div class="gen-grid">
+          <form class="panel" id="topic-form">
+            <h2>Yeni konu adası ekle</h2>
+            <label>Konu başlığı<input id="nt-title" required placeholder="ör. Veri Yapılarının Öğretimi"></label>
+            <label>İlk kazanım<textarea id="nt-obj" rows="3" required placeholder="Öğrenci … yapar."></textarea></label>
+            <button class="btn btn-primary" type="submit">Adayı ekle</button>
+          </form>
+          <div class="panel">
+            <h2>Kapsam</h2>
+            <p class="muted">Kapsam dışı bırakılan konu ve kazanımlar haritadan ve soru önerilerinden çıkar.</p>
+            <div id="topic-list" class="topic-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="t-pane" data-pane="report" hidden>
+        <div class="panel report-scope">
+          <label>Rapor kapsamı<select id="rep-scope"></select></label>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="panel"><h2>Öğrenciler</h2><div class="table-wrap" id="rep-students"></div></div>
+        <div class="panel"><h2>Kazanım bazında durum</h2><p class="muted">Hata oranı yüksek kazanımlar uyarlanabilir motor tarafından önceliklendirilir.</p><div class="table-wrap" id="rep-objs"></div></div>
+        <div class="panel"><h2>Son denemeler</h2><div class="table-wrap" id="rep-logs"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- avatar seçimi -->
+  <dialog id="avatar-dlg" class="dlg">
+    <form method="dialog">
+      <h2>Denizcini seç</h2>
+      <p class="muted">Haritada seni bu karakter temsil edecek. Sonra üst menüden değiştirebilirsin.</p>
+      <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Avatarlar"></div>
+      <div class="dlg-actions"><button class="btn btn-primary" id="avatar-save" value="ok">Bu karakterle devam et</button></div>
+    </form>
+  </dialog>
+
+  <!-- soru düzenleme -->
+  <dialog id="edit-dlg" class="dlg dlg-wide">
+    <form id="edit-form" method="dialog">
+      <h2>Soruyu düzenle</h2>
+      <label>Soru kökü<textarea name="stem" rows="4" required></textarea></label>
+      <div class="opt-edit" id="opt-edit"></div>
+      <label>Kavramsal ipucu<textarea name="hint" rows="2"></textarea></label>
+      <label>Açıklayıcı geri bildirim<textarea name="explanation" rows="3"></textarea></label>
+      <div class="dlg-actions">
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Vazgeç</button>
+        <button class="btn btn-primary" value="save">Değişiklikleri kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- YZ ayarları -->
+  <dialog id="api-dlg" class="dlg">
+    <form method="dialog" id="api-form">
+      <h2>YZ ayarları</h2>
+      <p>Sistem varsayılan olarak ücretsiz ve çevrimdışı çalışan yerel kural tabanlı motoru kullanır. İsterseniz bir Gemini API anahtarı girebilirsiniz.</p>
+      <p class="muted">Anahtar yalnızca bu sekmenin belleğinde tutulur; hiçbir yere kaydedilmez ve sayfa yenilenince silinir. Kaynak kodda açık anahtar bulunmaz.</p>
+      <label>Gemini API anahtarı<input type="password" id="api-key" autocomplete="off" spellcheck="false"></label>
+      <div class="dlg-actions">
+        <button class="btn btn-ghost" value="clear">Anahtarı temizle</button>
+        <button class="btn btn-primary" value="apply">Uygula</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- sıfırlama -->
+  <dialog id="reset-dlg" class="dlg">
+    <form method="dialog">
+      <h2>Veriler başlangıç durumuna dönsün mü?</h2>
+      <p>Tüm öğrenci ilerlemesi, sonradan eklenen konular, sorular ve hesaplar silinir. Başlangıçtaki 3 konu ve 15 onaylı soru geri gelir. Bu işlem geri alınamaz.</p>
+      <div class="dlg-actions">
+        <button class="btn btn-ghost" value="cancel">Vazgeç</button>
+        <button class="btn btn-primary" value="reset">Evet, sıfırla</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
