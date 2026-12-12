@@ -94,7 +94,7 @@
     username = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) return { error: "Kullanıcı adı 3-20 karakter olmalı; yalnızca küçük harf, rakam ve alt çizgi kullanın." };
     if (password.length < 4) return { error: "Şifre en az 4 karakter olmalı." };
-    if (!fullName.trim()) return { error: "Takma adınızı yazın." };
+    if (!fullName.trim()) return { error: "Adınızı ve soyadınızı yazın." };
     if (state.users.some((u) => u.username === username)) return { error: "Bu kullanıcı adı alınmış. Başka bir ad deneyin." };
     const user = { username, password, fullName: fullName.trim().slice(0, 40), role: "student" };
     state.users.push(user);

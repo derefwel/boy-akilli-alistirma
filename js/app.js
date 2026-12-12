@@ -26,7 +26,7 @@
     $("auth").hidden = false;
     if (C.enabled) {
       $("auth-title").textContent = "Kendi hesabınla gir";
-      $("auth-note").textContent = "Öğrenciysen sağdan yeni bir öğrenci hesabı aç; takma ad kullan, gerçek adını ya da e-postanı yazma. İlerlemen hesabına kaydedilir, istediğin cihazdan devam edebilirsin. Öğretmen hesabını öğretmenin verir.";
+      $("auth-note").textContent = "Öğrenciysen sağdan adın ve soyadınla yeni bir öğrenci hesabı aç; e-posta gerekmez. İlerlemen hesabına kaydedilir, istediğin cihazdan devam edebilirsin. Öğretmen hesabını öğretmenin verir.";
       $("quick-list").innerHTML = "";
       $("form-register").password.minLength = 6;
       $("form-login").username.placeholder = "kullanıcı adın";

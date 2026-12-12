@@ -174,7 +174,7 @@
   async function register(fullName, username, password) {
     username = String(username || "").trim().toLowerCase();
     fullName = String(fullName || "").trim().slice(0, 40);
-    if (!fullName) return { error: "Takma adınızı yazın." };
+    if (!fullName) return { error: "Adınızı ve soyadınızı yazın." };
     if (!USER_RE.test(username)) return { error: "Kullanıcı adı 3-20 karakter olmalı; yalnızca küçük harf, rakam ve alt çizgi kullanın." };
     if (password.length < 6) return { error: "Şifre en az 6 karakter olmalı." };
     const { data, error } = await sb.auth.signUp({ email: emailOf(username), password, options: { data: { username, full_name: fullName } } });
