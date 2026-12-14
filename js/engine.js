@@ -313,23 +313,71 @@
     };
   }
 
+  /* Gemini: model adı sabit yazılmaz; anahtarın erişebildiği en yeni "flash" modeli seçilir.
+     Google eski modelleri kapattıkça sabit bir ad çalışmaz hâle geliyor. */
+  const GEMINI = "https://generativelanguage.googleapis.com/v1beta/";
+  let geminiModel = null;
+
+  async function geminiError(res) {
+    let msg = "";
+    try { const j = await res.json(); msg = (j.error && j.error.message) || ""; } catch (e) { /* gövde yok */ }
+    if (res.status === 400 && /api key/i.test(msg)) return "Anahtar geçersiz. Google AI Studio'dan yeni bir anahtar oluşturup tekrar deneyin.";
+    if (res.status === 403) return "Anahtarın Gemini API'ye erişim izni yok (" + (msg || "403") + ").";
+    if (res.status === 429) return "Gemini kullanım sınırı doldu. Birkaç dakika sonra tekrar deneyin.";
+    return "Gemini hatası " + res.status + (msg ? ": " + msg : "");
+  }
+
+  function modelRank(name) {
+    // önce kararlı sürüm (preview/exp daha sık kapatılır), sonra yüksek sürüm, sonra "lite" olmayan
+    const m = name.match(/gemini-(\d+(?:\.\d+)?)/);
+    const v = m ? parseFloat(m[1]) : 0;
+    return (/preview|exp/.test(name) ? 0 : 1000) + v * 100 + (/lite/.test(name) ? 0 : 10);
+  }
+
+  async function pickGeminiModel(apiKey) {
+    if (geminiModel && geminiModel.key === apiKey) return geminiModel.name;
+    const res = await fetch(GEMINI + "models?pageSize=200", { headers: { "x-goog-api-key": apiKey } });
+    if (!res.ok) throw new Error(await geminiError(res));
+    const data = await res.json();
+    const usable = (data.models || []).filter((m) =>
+      (m.supportedGenerationMethods || []).includes("generateContent") &&
+      /gemini-[\d.]+-flash/.test(m.name) &&
+      !/tts|image|audio|live|embedding|thinking|computer|robotics/.test(m.name));
+    if (!usable.length) throw new Error("Bu anahtarla kullanılabilecek bir Gemini flash modeli bulunamadı.");
+    usable.sort((a, b) => modelRank(b.name) - modelRank(a.name));
+    geminiModel = { key: apiKey, name: usable[0].name.replace(/^models\//, "") };
+    return geminiModel.name;
+  }
+
+  function parseJsonText(t) {
+    t = String(t || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    const a = t.indexOf("{"), b = t.lastIndexOf("}");
+    return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t);
+  }
+
   async function geminiQuestion(apiKey, topic, obj, sourceText, style) {
+    const model = await pickGeminiModel(apiKey);
     const prompt = "Bilgisayar Eğitiminde Öğretim Yöntemleri (BOY) dersi için aşağıdaki kaynak metne ve kazanıma dayalı, ezbere dayanmayan, " +
       (style === "scenario" ? "sınıf içi senaryo yorumlama" : "örnek/kavram sınıflandırma") +
       " türünde 1 adet Türkçe, 4 seçenekli çoktan seçmeli soru üret. Çeldiriciler makul olsun.\nKonu: " + topic.title +
       "\nKazanım: " + obj.code + " - " + obj.title + "\nKaynak metin: " + sourceText +
       '\n\nYalnızca şu JSON biçiminde yanıt ver: {"stem":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"Açıklayıcı geri bildirim","hint":"Cevabı söylemeyen kavramsal ipucu"}';
-    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
+    const res = await fetch(GEMINI + "models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
     });
-    if (!res.ok) throw new Error("API " + res.status);
+    if (!res.ok) { if (res.status === 404) geminiModel = null; throw new Error(await geminiError(res)); }
     const data = await res.json();
-    const p = JSON.parse(data.candidates[0].content.parts[0].text);
-    if (!p.stem || !Array.isArray(p.options) || p.options.length !== 4) throw new Error("Biçim");
+    const cand = data.candidates && data.candidates[0];
+    const parts = cand && cand.content && cand.content.parts;
+    if (!parts) throw new Error("Gemini boş yanıt döndü" + (cand && cand.finishReason ? " (" + cand.finishReason + ")" : "") + ".");
+    let p;
+    try { p = parseJsonText(parts.map((x) => x.text || "").join("")); }
+    catch (e) { throw new Error("Gemini yanıtı beklenen biçimde değildi."); }
+    if (!p.stem || !Array.isArray(p.options) || p.options.length !== 4) throw new Error("Gemini yanıtı beklenen biçimde değildi.");
     return {
-      id: uid("q_gem"), topicId: topic.id, objectiveId: obj.id, status: "pending", source: "Gemini",
+      id: uid("q_gem"), topicId: topic.id, objectiveId: obj.id, status: "pending", source: "Gemini (" + model + ")",
       stem: String(p.stem), options: p.options.map(String), correctIndex: Math.min(3, Math.max(0, Number(p.correctIndex) || 0)),
       explanation: String(p.explanation || ""), hint: String(p.hint || "")
     };
@@ -366,6 +414,6 @@
     student(u) { if (!state.studentRecords[u]) { state.studentRecords[u] = emptyStudent(); save(); } const r = state.studentRecords[u]; rollDaily(r); return r; },
     activeTopics, activeObjectives, findTopic, findObjective, approvedPool,
     nextQuestion, answer, useHint, badges,
-    addTopic, addObjective, localQuestion, geminiQuestion, classReport
+    addTopic, addObjective, localQuestion, geminiQuestion, pickGeminiModel, classReport
   };
 })();

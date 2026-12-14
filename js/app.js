@@ -392,8 +392,8 @@
     const n = B.state.questions.filter((q) => q.status === "pending").length;
     $("pending-count").textContent = n ? String(n) : "";
   }
-  function renderEngineLabel() {
-    $("engine-label").textContent = geminiKey ? "Motor: Gemini (anahtar yalnızca bu sekmede)" : "Motor: yerel kural tabanlı (çevrimdışı)";
+  function renderEngineLabel(model) {
+    $("engine-label").textContent = geminiKey ? "Motor: Gemini" + (model ? " (" + model + ")" : "") + ", anahtar yalnızca bu sekmede" : "Motor: yerel kural tabanlı (çevrimdışı)";
   }
 
   document.querySelectorAll(".t-tabs .tab").forEach((t) => {
@@ -450,7 +450,7 @@
     let q = null;
     if (geminiKey) {
       try { q = await B.geminiQuestion(geminiKey, topic, obj, text, $("gen-style").value); }
-      catch (err) { toast("Gemini yanıt vermedi; taslak yerel motorla üretildi.", "info"); }
+      catch (err) { toast((err && err.message ? err.message : "Gemini yanıt vermedi.") + " Taslak yerel motorla üretildi.", "error"); }
     }
     if (!q) { await new Promise((r) => setTimeout(r, 450)); q = B.localQuestion(topic, obj, text, $("gen-style").value); }
     B.state.questions.unshift(q);
@@ -615,7 +615,17 @@
   $("api-btn").onclick = () => { $("api-key").value = geminiKey; $("api-dlg").showModal(); };
   $("api-dlg").addEventListener("close", () => {
     const v = $("api-dlg").returnValue;
-    if (v === "apply") { geminiKey = $("api-key").value.trim(); toast(geminiKey ? "Gemini anahtarı bu oturum için etkin" : "Yerel motor kullanılıyor", "success"); }
+    if (v === "apply") {
+      geminiKey = $("api-key").value.trim();
+      if (!geminiKey) toast("Yerel motor kullanılıyor", "success");
+      else {
+        // anahtarı hemen dene: model listesini alabiliyorsa çalışıyordur
+        toast("Gemini anahtarı deneniyor…", "info");
+        B.pickGeminiModel(geminiKey)
+          .then((m) => { toast("Gemini hazır: " + m, "success"); renderEngineLabel(m); })
+          .catch((err) => { toast(err.message + " Yerel motor kullanılacak.", "error"); geminiKey = ""; renderEngineLabel(); });
+      }
+    }
     if (v === "clear") { geminiKey = ""; toast("Anahtar bellekten silindi", "info"); }
     $("api-key").value = "";
     renderEngineLabel();
