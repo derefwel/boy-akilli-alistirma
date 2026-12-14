@@ -324,6 +324,7 @@
     if (res.status === 400 && /api key/i.test(msg)) return "Anahtar geçersiz. Google AI Studio'dan yeni bir anahtar oluşturup tekrar deneyin.";
     if (res.status === 403) return "Anahtarın Gemini API'ye erişim izni yok (" + (msg || "403") + ").";
     if (res.status === 429) return "Gemini kullanım sınırı doldu. Birkaç dakika sonra tekrar deneyin.";
+    if (res.status === 503 || res.status === 500) return "Gemini sunucuları şu an yoğun (" + res.status + "). Birkaç dakika sonra tekrar deneyin.";
     return "Gemini hatası " + res.status + (msg ? ": " + msg : "");
   }
 
@@ -335,7 +336,7 @@
   }
 
   async function pickGeminiModel(apiKey) {
-    if (geminiModel && geminiModel.key === apiKey) return geminiModel.name;
+    if (geminiModel && geminiModel.key === apiKey) return geminiModel.list[0];
     const res = await fetch(GEMINI + "models?pageSize=200", { headers: { "x-goog-api-key": apiKey } });
     if (!res.ok) throw new Error(await geminiError(res));
     const data = await res.json();
@@ -345,8 +346,8 @@
       !/tts|image|audio|live|embedding|thinking|computer|robotics/.test(m.name));
     if (!usable.length) throw new Error("Bu anahtarla kullanılabilecek bir Gemini flash modeli bulunamadı.");
     usable.sort((a, b) => modelRank(b.name) - modelRank(a.name));
-    geminiModel = { key: apiKey, name: usable[0].name.replace(/^models\//, "") };
-    return geminiModel.name;
+    geminiModel = { key: apiKey, list: usable.map((m) => m.name.replace(/^models\//, "")) };
+    return geminiModel.list[0];
   }
 
   function parseJsonText(t) {
@@ -355,20 +356,42 @@
     return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t);
   }
 
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Yoğunluk (503/500) geçicidir: aynı modeli kısa aralıklarla yeniden dene, olmazsa sıradaki modele geç.
+  // Kota (429) ve kapatılmış model (404) için doğrudan sıradaki modele geç. Anahtar hataları hemen bildirilir.
+  async function geminiCall(apiKey, body) {
+    await pickGeminiModel(apiKey);
+    const models = geminiModel.list.slice(0, 3);
+    let lastErr = null;
+    for (const model of models) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch(GEMINI + "models/" + encodeURIComponent(model) + ":generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body
+        });
+        if (res.ok) {
+          // çalışan modeli öne al; sonraki istekler önce onu denesin
+          geminiModel.list = [model].concat(geminiModel.list.filter((m) => m !== model));
+          return { model, data: await res.json() };
+        }
+        lastErr = await geminiError(res);
+        if (res.status === 503 || res.status === 500) { if (attempt < 2) { await wait(1500 * (attempt + 1)); continue; } break; }
+        if (res.status === 429 || res.status === 404) break;
+        throw new Error(lastErr);
+      }
+    }
+    throw new Error(lastErr || "Gemini yanıt vermedi.");
+  }
+
   async function geminiQuestion(apiKey, topic, obj, sourceText, style) {
-    const model = await pickGeminiModel(apiKey);
     const prompt = "Bilgisayar Eğitiminde Öğretim Yöntemleri (BOY) dersi için aşağıdaki kaynak metne ve kazanıma dayalı, ezbere dayanmayan, " +
       (style === "scenario" ? "sınıf içi senaryo yorumlama" : "örnek/kavram sınıflandırma") +
       " türünde 1 adet Türkçe, 4 seçenekli çoktan seçmeli soru üret. Çeldiriciler makul olsun.\nKonu: " + topic.title +
       "\nKazanım: " + obj.code + " - " + obj.title + "\nKaynak metin: " + sourceText +
       '\n\nYalnızca şu JSON biçiminde yanıt ver: {"stem":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"Açıklayıcı geri bildirim","hint":"Cevabı söylemeyen kavramsal ipucu"}';
-    const res = await fetch(GEMINI + "models/" + encodeURIComponent(model) + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
-    });
-    if (!res.ok) { if (res.status === 404) geminiModel = null; throw new Error(await geminiError(res)); }
-    const data = await res.json();
+    const { model, data } = await geminiCall(apiKey, JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }));
     const cand = data.candidates && data.candidates[0];
     const parts = cand && cand.content && cand.content.parts;
     if (!parts) throw new Error("Gemini boş yanıt döndü" + (cand && cand.finishReason ? " (" + cand.finishReason + ")" : "") + ".");
