@@ -329,10 +329,11 @@
   }
 
   function modelRank(name) {
-    // önce kararlı sürüm (preview/exp daha sık kapatılır), sonra yüksek sürüm, sonra "lite" olmayan
+    // önce kararlı sürüm (preview/exp daha sık kapatılır), sonra "lite" (tek soru için yeterli, hızlı ve
+    // yoğunluktan daha az etkileniyor), sonra yüksek sürüm
     const m = name.match(/gemini-(\d+(?:\.\d+)?)/);
     const v = m ? parseFloat(m[1]) : 0;
-    return (/preview|exp/.test(name) ? 0 : 1000) + v * 100 + (/lite/.test(name) ? 0 : 10);
+    return (/preview|exp/.test(name) ? 0 : 10000) + (/lite/.test(name) ? 1000 : 0) + v * 100;
   }
 
   async function pickGeminiModel(apiKey) {
@@ -356,31 +357,35 @@
     return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t);
   }
 
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  // Yoğunluk (503/500) geçicidir: aynı modeli kısa aralıklarla yeniden dene, olmazsa sıradaki modele geç.
-  // Kota (429) ve kapatılmış model (404) için doğrudan sıradaki modele geç. Anahtar hataları hemen bildirilir.
+  // Yoğun (503/500), kotası dolmuş (429), kapatılmış (404) ya da 25 saniyede yanıt vermeyen modelden
+  // sıradakine geçilir. Anahtar hataları (400/403) hemen bildirilir.
   async function geminiCall(apiKey, body) {
     await pickGeminiModel(apiKey);
-    const models = geminiModel.list.slice(0, 3);
+    const models = geminiModel.list.slice(0, 4);
     let lastErr = null;
     for (const model of models) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const res = await fetch(GEMINI + "models/" + encodeURIComponent(model) + ":generateContent", {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      let res;
+      try {
+        res = await fetch(GEMINI + "models/" + encodeURIComponent(model) + ":generateContent", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body
+          body, signal: ctrl.signal
         });
-        if (res.ok) {
-          // çalışan modeli öne al; sonraki istekler önce onu denesin
-          geminiModel.list = [model].concat(geminiModel.list.filter((m) => m !== model));
-          return { model, data: await res.json() };
-        }
-        lastErr = await geminiError(res);
-        if (res.status === 503 || res.status === 500) { if (attempt < 2) { await wait(1500 * (attempt + 1)); continue; } break; }
-        if (res.status === 429 || res.status === 404) break;
+      } catch (e) {
+        lastErr = e.name === "AbortError" ? "Gemini zamanında yanıt vermedi; sunucular yoğun olabilir." : "Gemini'ye ulaşılamadı. İnternet bağlantınızı kontrol edin.";
+        if (e.name === "AbortError") continue;
         throw new Error(lastErr);
+      } finally { clearTimeout(timer); }
+      if (res.ok) {
+        // çalışan modeli öne al; sonraki istekler önce onu denesin
+        geminiModel.list = [model].concat(geminiModel.list.filter((m) => m !== model));
+        return { model, data: await res.json() };
       }
+      lastErr = await geminiError(res);
+      if ([429, 404, 500, 503].includes(res.status)) continue;
+      throw new Error(lastErr);
     }
     throw new Error(lastErr || "Gemini yanıt vermedi.");
   }
