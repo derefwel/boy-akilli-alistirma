@@ -393,7 +393,10 @@
     $("pending-count").textContent = n ? String(n) : "";
   }
   function renderEngineLabel(model) {
-    $("engine-label").textContent = geminiKey ? "Motor: Gemini" + (model ? " (" + model + ")" : "") + ", anahtar yalnızca bu sekmede" : "Motor: yerel kural tabanlı (çevrimdışı)";
+    $("engine-label").textContent = "Yerel motor çevrimdışı çalışır. Gemini, kaynak metne daha uygun ve çeşitli sorular yazar.";
+    $("gen-gemini-hint").textContent = geminiKey
+      ? "Gemini anahtarı bu sekmede etkin" + (model ? " (" + model + ")" : "") + ". Anahtar hiçbir yere kaydedilmez."
+      : "Gemini için önce anahtar girilmeli. Düğmeye basınca anahtar penceresi açılır.";
   }
 
   document.querySelectorAll(".t-tabs .tab").forEach((t) => {
@@ -438,25 +441,40 @@
     e.target.value = "";
   };
 
+  const GEN_LABEL = { local: "Yerel YZ motoruyla taslak üret", gemini: "Gemini (API anahtarı) ile taslak üret" };
+  let pendingGemini = false;   // anahtar penceresinden sonra üretime devam et
+
   $("gen-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const engine = (e.submitter && e.submitter.dataset.engine) || "local";
+    if (engine === "gemini" && !geminiKey) {
+      pendingGemini = true;
+      $("api-key").value = "";
+      $("api-dlg").showModal();
+      return;
+    }
     const text = $("gen-source").value.trim();
     if (text.length < 20) { toast("Soru üretmek için en az bir cümlelik kaynak metin yazın.", "error"); $("gen-source").focus(); return; }
     const topic = B.findTopic($("gen-topic").value);
     const obj = topic && topic.objectives.find((o) => o.id === $("gen-obj").value);
     if (!obj) { toast("Önce bir kazanım seçin.", "error"); return; }
-    const btn = $("gen-run");
-    btn.disabled = true; btn.textContent = "Taslak hazırlanıyor…";
+    const btn = engine === "gemini" ? $("gen-gemini") : $("gen-local");
+    $("gen-local").disabled = true; $("gen-gemini").disabled = true;
+    btn.textContent = engine === "gemini" ? "Gemini soruyu yazıyor…" : "Taslak hazırlanıyor…";
     let q = null;
-    if (geminiKey) {
-      try { q = await B.geminiQuestion(geminiKey, topic, obj, text, $("gen-style").value); }
-      catch (err) { toast((err && err.message ? err.message : "Gemini yanıt vermedi.") + " Taslak yerel motorla üretildi.", "error"); }
+    try {
+      if (engine === "gemini") q = await B.geminiQuestion(geminiKey, topic, obj, text, $("gen-style").value);
+      else { await new Promise((r) => setTimeout(r, 450)); q = B.localQuestion(topic, obj, text, $("gen-style").value); }
+    } catch (err) {
+      toast((err && err.message ? err.message : "Gemini yanıt vermedi.") + " İsterseniz yerel motorla üretebilirsiniz.", "error");
+    } finally {
+      $("gen-local").disabled = false; $("gen-gemini").disabled = false;
+      btn.textContent = GEN_LABEL[engine];
     }
-    if (!q) { await new Promise((r) => setTimeout(r, 450)); q = B.localQuestion(topic, obj, text, $("gen-style").value); }
+    if (!q) return;
     B.state.questions.unshift(q);
     B.save();
     lastAddedId = q.id;
-    btn.disabled = false; btn.textContent = "Taslak soru üret";
     setQueueFilter("pending");
     renderPendingCount();
     toast("Taslak soru onay kuyruğuna eklendi", "success");
@@ -615,15 +633,20 @@
   $("api-btn").onclick = () => { $("api-key").value = geminiKey; $("api-dlg").showModal(); };
   $("api-dlg").addEventListener("close", () => {
     const v = $("api-dlg").returnValue;
+    $("api-dlg").returnValue = "";
+    if (v !== "apply") pendingGemini = false;
     if (v === "apply") {
       geminiKey = $("api-key").value.trim();
-      if (!geminiKey) toast("Yerel motor kullanılıyor", "success");
+      if (!geminiKey) { pendingGemini = false; toast("Anahtar girilmedi; yerel motoru kullanabilirsiniz.", "info"); }
       else {
         // anahtarı hemen dene: model listesini alabiliyorsa çalışıyordur
         toast("Gemini anahtarı deneniyor…", "info");
         B.pickGeminiModel(geminiKey)
-          .then((m) => { toast("Gemini hazır: " + m, "success"); renderEngineLabel(m); })
-          .catch((err) => { toast(err.message + " Yerel motor kullanılacak.", "error"); geminiKey = ""; renderEngineLabel(); });
+          .then((m) => {
+            toast("Gemini hazır: " + m, "success"); renderEngineLabel(m);
+            if (pendingGemini) { pendingGemini = false; $("gen-gemini").click(); }
+          })
+          .catch((err) => { toast(err.message, "error"); geminiKey = ""; pendingGemini = false; renderEngineLabel(); });
       }
     }
     if (v === "clear") { geminiKey = ""; toast("Anahtar bellekten silindi", "info"); }

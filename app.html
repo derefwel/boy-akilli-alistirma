@@ -134,7 +134,11 @@
               <label class="btn btn-sm file-btn">Dosya yükle (.txt, .md, .csv)<input type="file" id="gen-file" accept=".txt,.md,.csv,text/plain" hidden></label>
               <button class="btn btn-sm btn-ghost" type="button" id="gen-sample">Örnek metin ekle</button>
             </div>
-            <button class="btn btn-primary" type="submit" id="gen-run">Taslak soru üret</button>
+            <div class="gen-actions">
+              <button class="btn btn-primary" type="submit" id="gen-local" data-engine="local">Yerel YZ motoruyla taslak üret</button>
+              <button class="btn btn-lagoon" type="submit" id="gen-gemini" data-engine="gemini">Gemini (API anahtarı) ile taslak üret</button>
+              <p class="muted gen-hint" id="gen-gemini-hint">Gemini için önce anahtar girilmeli. Düğmeye basınca anahtar penceresi açılır.</p>
+            </div>
           </form>
 
           <div class="panel">
